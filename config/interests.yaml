@@ -1,0 +1,369 @@
+# ─────────────────────────────────────────────
+#  Настройки афиши. Правьте спокойно: это обычный текст.
+#  Строки, начинающиеся с #, — комментарии, программа их не читает.
+#  Слова ищутся без учёта регистра и как начало слова:
+#  «выставк» найдёт и «выставка», и «выставки».
+#  Короткие слова (до 5 букв) и имена артистов ищутся только целиком.
+# ─────────────────────────────────────────────
+
+city:
+  name: Порту
+  latitude: 41.1579
+  longitude: -8.6291
+  timezone: Europe/Lisbon
+
+week_limit: 15          # сколько событий показывать в «Эта неделя» до «показать ещё»
+
+# ── Сколько очков даёт каждый уровень (чем больше, тем выше в списке) ──
+weights:
+  must_see: 100              # главный список
+  similar_to_must_see: 50    # похожие на главный список
+  favorite: 60               # второй уровень
+  similar_to_favorite: 35    # похожие на второй уровень
+  jazz_star: 40              # яркий джаз уровня Youn Sun Nah
+  fado_star: 25              # громкие имена фаду
+
+# ═════════════ АРТИСТЫ ═════════════
+# Можно писать просто имя, а можно с пояснениями:
+#   - name: Имя
+#     note: для жены          ← попадёт в причину
+#     match: [вариант, ещё]   ← другие написания (тогда ищем только их)
+
+# Главный список: «бегу сразу». Попадают в плашку «★ Ваши артисты».
+must_see:
+  - Fontaines D.C.
+  - name: АИГЕЛ
+    match: [АИГЕЛ, AIGEL]
+  - MGMT
+  - Boy Harsher
+  - IC3PEAK
+  - Slowdive
+  - name: Chappell Roan
+    note: для жены
+
+# Второй уровень: ниже главного списка, выше простого совпадения по жанру.
+favorites:
+  - Arcade Fire
+  - The Avalanches
+  - Aphex Twin
+  - Grimes
+  - Lebanon Hanover
+  - alt-J
+  - Justice
+  - Tame Impala
+  - Florence + The Machine
+  - Beach House
+  - Beck
+  - sunn O)))
+  - name: Einstürzende Neubauten
+    match: [Einstürzende Neubauten, Einsturzende Neubauten]
+  - Metronomy
+  - name: Хадн дадн
+    match: [Хадн дадн, Khadn Dadn]
+  - name: Монеточка
+    match: [Монеточка, Monetochka]
+  - "Tyler, The Creator"
+  - Stromae
+  - Yeah Yeah Yeahs
+  - La Femme
+  - name: Утро
+    match: [группа Утро, Utro]      # просто «утро» — обычное слово, поэтому так
+  - name: 4 Позиции Бруно
+    match: [4 Позиции Бруно, 4 Pozicii Bruno]
+  - Mac DeMarco
+  - Dean Blunt
+  - name: Public Image Ltd
+    match: [Public Image Ltd, Public Image Limited, PiL]
+  - Animal Collective
+  - Portishead
+  - Deftones
+  - A Perfect Circle
+  - Foo Fighters
+  - Super Besse
+  - System Of A Down
+  - She Past Away
+  - Sigur Rós
+  - Klaus Johann Grobe
+  - Gorillaz
+  - Kendrick Lamar
+  - Phantogram
+  - Blur
+
+# Похожие артисты: «X — похоже на Y».
+# Очки зависят от того, в каком списке Y (главный или второй уровень).
+similar_artists:
+  # главный список
+  Fontaines D.C.: [IDLES, The Murder Capital, Black Country New Road, Protomartyr, Gilla Band]
+  АИГЕЛ: [Shortparis, Кровосток, Ploho, Буерак]
+  MGMT: [Empire of the Sun, Foster the People, Unknown Mortal Orchestra, Of Montreal, Passion Pit]
+  Boy Harsher: [Molchat Doma, Drab Majesty, Twin Tribes, Kontravoid, Cold Cave]
+  IC3PEAK: [Crystal Castles, Death Grips, Kedr Livanskiy, Ploho]
+  Slowdive: [Cocteau Twins, My Bloody Valentine, DIIV, Mazzy Star, Whirr]
+  Chappell Roan: [MUNA, Reneé Rapp, girl in red, Hayley Kiyoko, Remi Wolf]
+  # второй уровень
+  Arcade Fire: [Wolf Parade, Broken Social Scene, The National]
+  The Avalanches: [Röyksopp, Lemon Jelly, DJ Shadow]
+  Aphex Twin: [Autechre, Boards of Canada, Squarepusher, Burial]
+  Grimes: [Purity Ring, Sevdaliza, Caroline Polachek]
+  Lebanon Hanover: [Soft Kill, Selofan, Linea Aspera]
+  alt-J: [Glass Animals, Django Django, Everything Everything]
+  Justice: [Daft Punk, Breakbot, Boys Noize]
+  Tame Impala: [King Gizzard & the Lizard Wizard, Khruangbin, Melody's Echo Chamber]
+  Florence + The Machine: [Bat for Lashes, Lorde, Marika Hackman]
+  Beach House: [Cigarettes After Sex, Men I Trust, Weyes Blood]
+  Beck: [The Flaming Lips, Mercury Rev, Sparklehorse]
+  sunn O))): [Stephen O'Malley, Khanate, KTL, Sarah Davachi]
+  Einstürzende Neubauten: [Swans, Throbbing Gristle, Nurse With Wound]
+  Metronomy: [Hot Chip, Friendly Fires, Totally Enormous Extinct Dinosaurs]
+  Хадн дадн: [Пасош, Электрофорез, Ssshhhiiittt!]
+  Монеточка: [Земфира, Алёна Швец]
+  "Tyler, The Creator": [Frank Ocean, Earl Sweatshirt, Steve Lacy, Brockhampton]
+  Stromae: [Angèle, Christine and the Queens, Damso]
+  Yeah Yeah Yeahs: [The Kills, Karen O, Le Tigre]
+  La Femme: [L'Impératrice, Feu! Chatterton, Grand Blanc]
+  Утро: [Molchat Doma, Буерак, Ploho]
+  4 Позиции Бруно: [Кровосток, Shortparis]
+  Mac DeMarco: [Homeshake, Alex G, Mild High Club]
+  Dean Blunt: [Inga Copeland, Mica Levi, Hype Williams]
+  Public Image Ltd: [Gang of Four, The Pop Group, Siouxsie and the Banshees]
+  Animal Collective: [Panda Bear, Deerhunter, Grizzly Bear]
+  Portishead: [Massive Attack, Tricky, Beth Gibbons, Morcheeba]
+  Deftones: ["††† (Crosses)", Quicksand, Loathe]
+  A Perfect Circle: [Puscifer, Chevelle]
+  Foo Fighters: [Queens of the Stone Age, Royal Blood, Weezer]
+  Super Besse: [Molchat Doma, Буерак, Ploho]
+  System Of A Down: [Serj Tankian, Korn]
+  She Past Away: [Ash Code, Then Comes Silence, Kælan Mikla]
+  Sigur Rós: [Jónsi, Explosions in the Sky, Mogwai, God Is an Astronaut]
+  Klaus Johann Grobe: [Stereolab, Parcels, L'Impératrice]
+  Gorillaz: [Damon Albarn, Danger Mouse, De La Soul]
+  Kendrick Lamar: [Earl Sweatshirt, Vince Staples, JPEGMAFIA]
+  Phantogram: [Purity Ring, CHVRCHES, Sleigh Bells]
+  Blur: [Pulp, Suede, Graham Coxon]
+
+# Джаз в целом — ниже среднего. Эти имена — исключение («яркий джаз»).
+jazz_stars: [Youn Sun Nah, Melody Gardot, Cécile McLorin Salvant, Gregory Porter, Esperanza Spalding,
+             Avishai Cohen, Tigran Hamasyan, Kamasi Washington, Snarky Puppy, GoGo Penguin, Hania Rani,
+             Nils Frahm, Ólafur Arnalds, Al Di Meola, Brad Mehldau, Dhafer Youssef, Ibrahim Maalouf,
+             Maria João, Shabaka]
+
+# Фаду: показываем только громкие имена и не больше одного события в месяц.
+fado:
+  words: [fado, фаду]
+  stars: [Mariza, Carminho, Camané, António Zambujo, Ana Moura, Gisela João, Ricardo Ribeiro,
+          Cuca Roseta, Sara Correia, Dulce Pontes, Cristina Branco, Marco Rodrigues, Teresa Salgueiro]
+  max_per_month: 1
+
+# ═════════════ ТЕМЫ И ЖАНРЫ ═════════════
+# weight — очки; words — слова; also_words — нужно ещё и одно из этих слов;
+# sources — только для этих источников; types — только для этих типов;
+# category — событие попадает в этот раздел фильтра.
+# Если совпало несколько тем: самая сильная даёт очки полностью, остальные — треть.
+topics:
+  # Квир и лесби — высокий приоритет и отдельная категория
+  - reason: "квир / лесби"
+    weight: 55
+    category: Квир и лесби
+    words: [queer, квир, lgbt, лгбт, lesbian, lésbica, lesbica, лесби, sapphic, sáfica, drag, дрэг, драг-шоу,
+            pride, прайд, orgulho, flinta, trans, nonbinary, não-binári]
+    sources: ["Bar of Soap"]
+
+  # Весёлые танцевальные вечеринки (не техно) — отдельная категория
+  - reason: "танцевальная вечеринка"
+    weight: 35
+    category: Вечеринки
+    words: [party, festa, вечеринк, dj set, club night, noite de, baile]
+    also_words: [indie, post-punk, пост-панк, 80s, "80's", anos 80, 80-х, new wave, нью-вейв, 2000s, anos 2000,
+                 2000-х, disco, диско, funk, фанк, goth, gótic, готик, dark wave, darkwave, synth, britpop, emo]
+
+  # Любимые жанры
+  - reason: "пост-панк / колдвейв / дарквейв / готик"
+    weight: 40
+    words: [post-punk, post punk, postpunk, пост-панк, coldwave, cold wave, колдвейв, darkwave, dark wave, дарквейв,
+            goth, gótic, готик, deathrock, minimal wave, synth-punk, ebm]
+  - reason: "дрим-поп / шугейз / пост-рок"
+    weight: 40
+    words: [dream pop, dream-pop, дрим-поп, shoegaze, шугейз, ethereal, post-rock, пост-рок]
+  - reason: "инди / арт-рок / альт-рок"
+    weight: 35
+    words: [indie, инди, art rock, art-rock, арт-рок, alternative rock, alt-rock, альт-рок, альтернативный рок,
+            indie alternative]
+  - reason: "психоделия"
+    weight: 35
+    words: [psychedelic, psych, психодел, psicadél, psicodél, krautrock, краутрок]
+  - reason: "трип-хоп"
+    weight: 35
+    words: [trip-hop, trip hop, трип-хоп]
+  - reason: "электроника"
+    weight: 35
+    words: [electronic, electrónica, eletrónica, электрон, techno, техно, ambient, эмбиент, idm, modular,
+            synthesizer, синтезатор, live electronics]
+  - reason: "индастриал / эксперимент / дроун"
+    weight: 35
+    words: [industrial, индастриал, experimental, experimental, эксперимент, drone, дроун, noise, нойз,
+            avant-garde, avant garde, авангард, musique concrète]
+  - reason: "альтернативный метал"
+    weight: 35
+    words: [alternative metal, alt-metal, nu metal, nu-metal, альт-метал, альтернативный метал, post-metal]
+  - reason: "арт-поп"
+    weight: 35
+    words: [art pop, art-pop, арт-поп, chamber pop, avant-pop]
+  - reason: "альтернативный хип-хоп"
+    weight: 35
+    words: [alternative hip hop, alternative hip-hop, experimental hip hop, abstract hip hop,
+            альтернативный хип-хоп, экспериментальный хип-хоп]
+  - reason: "франко- / русскоязычная альтернатива"
+    weight: 30
+    words: [french indie, indie français, pop française, nouvelle scène, русскоязычн, русская альтернатива,
+            русский инди, russian indie, russian post-punk]
+
+  # Отдельные приоритеты жанров
+  - reason: "панк"
+    weight: 30
+    words: [punk, панк, hardcore punk]
+  - reason: "классический рок / блюз"
+    weight: 20
+    words: [classic rock, rock clássico, классический рок, blues, блюз]
+  - reason: "хаус / EDM"
+    weight: 10
+    words: [house music, deep house, edm, хаус]
+  - reason: "джаз"
+    weight: 5
+    words: [jazz, джаз, misty fest]
+
+  # Искусство и город
+  - reason: "выставка / фотография / иллюстрация"
+    weight: 30
+    words: [exposição, exposicao, exhibition, выставк, fotografia, photograph, фотограф, ilustração,
+            illustration, иллюстрац, galeria, gallery, галере, vernissage]
+  - reason: "открытая мастерская / маркет / воркшоп"
+    weight: 30
+    words: [open studio, atelier aberto, ateliers abertos, mercado, market, маркет, барахолк, feira, flea,
+            vintage, workshop, воркшоп, oficina, мастер-класс, coletivo, коллектив]
+  - reason: "научно-популярная лекция"
+    weight: 30
+    words: [лекци, научно-попул, научпоп, science talk, conversas com ciência]
+  - reason: "фестиваль"
+    weight: 20
+    words: [festival, фестивал]
+  - reason: "средневековый фестиваль"
+    weight: 25
+    words: [medieval, средневеков, feira medieval, viagem medieval, recriação histórica, реконструк]
+
+  # Serralves: высокий приоритет только выставкам и концертам
+  - reason: "Serralves — главный приоритет"
+    weight: 35
+    sources: [Serralves]
+    types: [Выставки и искусство, Музыка]
+
+# ═════════════ ИСКЛЮЧЕНИЯ ═════════════
+# Такие события не показываем. Если в событии есть артист из ваших списков,
+# исключение по жанру не срабатывает (кроме детских программ).
+# except_words — если есть эти слова, всё-таки показываем.
+# trips_only_words — если есть эти слова, событие уходит в «Поездки» (этап 4).
+exclude:
+  - reason: "детское / семейное"
+    words: [famílias, familias, families, for families, family, infantil, crianças, criancas, bebés, kids,
+            children, детск, для детей, семейн, casa educa, junior orchestra, orquestras juvenis, junior orchestras]
+  - reason: "религиозная музыка"
+    words: [missa, música sacra, musica sacra, sacred music, oratório, oratorio, requiem, gospel, духовн,
+            литурги, religios]
+  - reason: "стендап"
+    words: [стендап, стэндап, stand-up, standup, stand up comedy]
+    except_words: [Денис Чужой, Чужой, Dan the Stranger, Chuzhoy]
+  - reason: "техно-вечеринка / рейв"
+    words: [rave, рейв, hard techno, tech house, techno party, techno night]
+  - reason: "техно-вечеринка / рейв"
+    words: [techno, техно]
+    also_words: [party, festa, вечеринк, all night, night, noite, dj set, b2b]
+  - reason: "кизомба / сальса / бачата"
+    words: [kizomba, кизомб, salsa, сальс, bachata, бачат, zouk, semba, kuduro, tarraxinha, reggaeton, реггетон]
+  - reason: "бразильская музыка"
+    words: [samba, самба, forró, forro, sertanejo, pagode, axé, mpb, música brasileira, musica brasileira,
+            brazilian music, funk carioca, baile funk, bossa nova, босса-нова]
+  - reason: "кантри / фолк"
+    words: [country music, música country, кантри, folk, фолк, americana, bluegrass]
+  - reason: "мейнстримный R&B / поп"
+    words: [r&b, rnb, "r'n'b", k-pop]
+  - reason: "регги / ска"
+    words: [reggae, регги, ska, ска, dancehall, ragga, roots reggae]
+  - reason: "шансон"
+    words: [шансон, русский шансон]
+  - reason: "хэви- / экстрим-метал"
+    words: [heavy metal, death metal, black metal, thrash, grindcore, metalcore, deathcore, power metal,
+            speed metal, extreme metal, хэви-метал, хеви-метал, дэт-метал, блэк-метал, трэш-метал]
+    trips_only_words: [festival, fest, фестивал]   # метал-фестивали → «Поездки»
+  - reason: "массовая попса"
+    words: [Aurea, Tony Carreira, Mickael Carreira, David Carreira, Diogo Piçarra, Bárbara Bandeira,
+            Carolina Deslandes, Fernando Daniel, Nininho Vaz Maia, Calema, Matias Damásio, Anselmo Ralph,
+            Ivandro, Quim Barreiros, Rosinha, Emanuel, Toy, pimba, música pimba,
+            Ed Sheeran, Taylor Swift, Dua Lipa, Bruno Mars, Shakira, Enrique Iglesias, Coldplay,
+            Imagine Dragons, OneRepublic, Ava Max, Rita Ora, Maluma, Anitta,
+            Егор Крид, Zivert, Мот, Ани Лорак, Филипп Киркоров, Тимати]
+
+# Этим именам — дополнительные очки
+boost_names:
+  Денис Чужой: 60
+  Dan the Stranger: 60
+
+# ── Стандартный классический репертуар: опускаем ниже, но не прячем ──
+standard_repertoire:
+  weight: -20
+  words: [orquestra sinfónica, orquestra sinfonica, symphony orchestra, orquestra barroca, baroque orchestra,
+          coro casa da música, piano series, ciclo de piano, symphony, sinfonia, mozart, beethoven, brahms,
+          tchaikovsky, schubert, haydn]
+  unless_words: [jazz, crossover, zappa, boulez, contemporary, contemporâne, remix ensemble, electronic]
+
+# ═════════════ ГЕОГРАФИЯ ═════════════
+# «Эта неделя» — только Порту, Матозиньюш и Гая.
+# События в других городах пока скрываются (позже пойдут в «Поездки» и «Анонсы»).
+# Посты из Telegram без названия города идут в блок «Проверить: город неясен».
+home_area: [porto, порту, matosinhos, матозиньюш, gaia, гая, гайя, гае, leça, foz do douro]
+other_places: [lisboa, lisbon, лиссабон, cascais, кашкайш, sintra, синтр, leiria, ourém, ourem, braga, брага,
+               barcelos, chaves, guimarães, гимарайнш, coimbra, коимбр, aveiro, авейру, óbidos, obidos, обидуш,
+               faro, algarve, алгарв, madrid, мадрид, vagos, viseu, évora, торре, serra da estrela]
+
+# ═════════════ ИСТОЧНИКИ ═════════════
+# Чтобы выключить источник — enabled: false
+sources:
+  weather:
+    enabled: true
+  serralves:
+    enabled: true
+  casadamusica:
+    enabled: true
+    max_pages: 6        # одна страница ≈ неделя концертов
+  agenda_porto:          # городская афиша agenda-porto.pt
+    enabled: true
+    whole_city: true     # вся городская афиша (главная страница)
+    venues:              # плюс отдельные площадки: agenda-porto.pt/en/local/<имя>/
+      - bar-of-soap      # Bar of Soap: свой сайт — заглушка, афиша только в Instagram и здесь
+  feeds:                 # сайты со стандартной разметкой событий; добавляются одной записью
+    enabled: true
+    list:
+      - name: Songkick
+        urls:
+          - https://www.songkick.com/metro-areas/31805-portugal-porto
+          - https://www.songkick.com/metro-areas/31805-portugal-porto?page=2
+          - https://www.songkick.com/metro-areas/31805-portugal-porto?page=3
+      - name: Viral Agenda
+        urls:
+          - https://www.viralagenda.com/pt/porto
+      - name: Eventbrite
+        urls:
+          - https://www.eventbrite.com/d/portugal--porto/events/
+          - https://www.eventbrite.com/d/portugal--porto/events/?page=2
+      - name: Meetup
+        urls:
+          - https://www.meetup.com/find/?location=pt--Porto&source=EVENTS
+  manual:                # ваши ручные события: файл config/manual_events.txt
+    enabled: true
+  telegram:
+    enabled: true
+    channels:
+      - ptgigs
+      - ptascaporto
+      # Квир: Queer Porto (queerporto.pt) — подключим к «Анонсам» на этапе 4.
+      # Porto Pride, ZOOM, Café Lusitano и др. — только соцсети: вносить вручную.
+      # Nope Bar — только Telegram-чат и Instagram (instagram.com/nopenopenbar):
+      # автоматически не читается, их события вносите в config/manual_events.txt

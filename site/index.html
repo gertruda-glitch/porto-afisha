@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Афиша Порту</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Афиша Порту</h1>
+  <p class="updated" id="updated"></p>
+</header>
+
+<main>
+  <section id="must-section" hidden>
+    <div class="must" id="must"></div>
+  </section>
+
+  <section>
+    <h2>Погода на 7 дней</h2>
+    <div class="weather" id="weather"></div>
+  </section>
+
+  <div class="filters" id="filters">
+    <div class="chips" id="type-filter"></div>
+    <div class="chips" id="day-filter"></div>
+  </div>
+
+  <section>
+    <h2>Эта неделя</h2>
+    <ul class="cards" id="week"></ul>
+    <button class="more" id="week-more" hidden></button>
+  </section>
+
+  <section>
+    <h2>Выставки сейчас</h2>
+    <ul class="exhibitions" id="exhibitions"></ul>
+  </section>
+
+  <section>
+    <h2>Ближайший месяц</h2>
+    <p class="hint">Только то, что подходит под ваши интересы.</p>
+    <div id="month"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary><h2>Свежее в Telegram</h2></summary>
+      <p class="hint">Все посты за 30 дней. Из постов с датой и словами вроде «концерт» или «выставка» события уже попали в списки выше.</p>
+      <ul class="posts" id="posts"></ul>
+    </details>
+  </section>
+
+  <section id="unclear-section" hidden>
+    <h3 class="small-h">Проверить: город неясен</h3>
+    <p class="hint">События из Telegram, где не сказано, в каком городе. В списки выше они не попали.</p>
+    <ul class="compact" id="unclear"></ul>
+  </section>
+</main>
+
+<footer>
+  <h3>Источники сегодня</h3>
+  <ul id="status"></ul>
+  <p id="hidden-note"></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
