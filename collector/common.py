@@ -30,12 +30,27 @@ def allowed_by_robots(url):
     return _robots_cache[root].can_fetch(USER_AGENT, url)
 
 
+def get(url, **kw):
+    """requests.get с тремя попытками: сайты иногда отвечают не с первого раза."""
+    last, timeout = None, kw.pop("timeout", 30)
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout, **kw)
+            if r.status_code < 500:
+                return r
+            last = requests.HTTPError(f"{r.status_code} от {url}")
+        except requests.RequestException as e:
+            last = e
+        time.sleep(5 * (attempt + 1))
+    raise last
+
+
 def fetch(url, pause=1.0):
     """Скачать страницу. Между запросами — пауза, чтобы не нагружать сайт."""
     if not allowed_by_robots(url):
         raise RuntimeError(f"robots.txt запрещает читать {url}")
     time.sleep(pause)
-    r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
+    r = get(url)
     r.raise_for_status()
     # Некоторые сайты не указывают кодировку — тогда считаем, что это UTF-8
     if "charset" not in r.headers.get("Content-Type", "").lower():

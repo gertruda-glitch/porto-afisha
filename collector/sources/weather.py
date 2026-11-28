@@ -1,9 +1,5 @@
 """Погода на 7 дней из Open-Meteo (бесплатно, без ключа)."""
-import json
-
-import requests
-
-from collector.common import USER_AGENT
+from collector.common import get
 
 # Коды погоды Open-Meteo → короткое описание и значок
 CODES = {
@@ -20,7 +16,7 @@ CODES = {
 
 def collect(cfg):
     city = cfg["city"]
-    r = requests.get(
+    r = get(
         "https://api.open-meteo.com/v1/forecast",
         params={
             "latitude": city["latitude"], "longitude": city["longitude"],
@@ -28,7 +24,7 @@ def collect(cfg):
             "daily": "weather_code,temperature_2m_max,temperature_2m_min,"
                      "precipitation_sum,precipitation_probability_max",
         },
-        headers={"User-Agent": USER_AGENT}, timeout=30,
+        timeout=45,
     )
     r.raise_for_status()
     d = r.json()["daily"]
