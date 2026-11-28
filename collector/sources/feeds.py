@@ -65,7 +65,7 @@ def parse(html, feed_name):
             result.append({
                 "title": name, "date": start[:10], "time": time_,
                 "place": venue + (f", {city}" if city and city.lower() not in venue.lower() else "") if venue else city,
-                "description": desc, "url": (e.get("url") or "").split("?utm")[0],
+                "description": desc, "url": (e.get("url") or "").split("?utm")[0], "city": city,
                 "source": feed_name,
             })
     return result

@@ -47,7 +47,7 @@ def _same(a, b):
 def _merge(keep, other):
     keep.setdefault("also", []).append({"source": other["source"], "url": other["url"]})
     keep["also"].extend(other.get("also", []))
-    for k in ("time", "price", "description"):  # дополняем недостающее
+    for k in ("price", "description"):  # дополняем недостающее
         if not keep.get(k) and other.get(k):
             keep[k] = other[k]
 

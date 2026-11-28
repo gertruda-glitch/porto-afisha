@@ -378,3 +378,13 @@ sources:
       # Porto Pride, ZOOM, Café Lusitano и др. — только соцсети: вносить вручную.
       # Nope Bar — только Telegram-чат и Instagram (instagram.com/nopenopenbar):
       # автоматически не читается, их события вносите в config/manual_events.txt
+
+# ═════════════ УВЕДОМЛЕНИЯ В TELEGRAM ═════════════
+# Ключ бота и ваш chat id хранятся не здесь, а в секретах репозитория на GitHub
+# (TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID) — этот файл публичный.
+notify:
+  enabled: true
+  digest_weekday: 1      # день дайджеста: 1 — понедельник … 7 — воскресенье
+  digest_top: 10         # сколько событий недели в дайджесте
+  urgent_must_see: true  # сразу писать, когда появляется концерт из главного списка
+  urgent_favorites: false   # то же для второго уровня (выключено, чтобы не было слишком часто)

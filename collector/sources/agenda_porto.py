@@ -77,7 +77,8 @@ def parse_cards(soup, details):
                 "subtitle": _block_text(card, "Subtitle"), "url": BASE + link["href"],
                 "source": "Agenda Porto"}
         if (end - start).days > 7:
-            if "art" in section.lower() and end >= today:
+            if "art" in section.lower() and end >= today and \
+                    any(w in right.lower() for w in ("exhibition", "exposição", "installation", "instalação")):
                 exhibitions.append(dict(item, start=start.isoformat(), end=end.isoformat(), permanent=False))
             continue  # долгие «события» (курсы, циклы) в недельный список не берём
         if end < today:

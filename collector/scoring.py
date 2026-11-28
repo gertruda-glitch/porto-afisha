@@ -204,6 +204,9 @@ def score_event(e, cfg):
             e["town"], e["drive"] = town, spec[0]
             break
     away = e["town"] or find_any(where, cfg.get("other_places", []))
+    city = norm(e.get("city") or "")
+    if not away and city and not find_any(city, cfg.get("home_area", [])):
+        away = e.get("city")  # например, Барселона из Songkick
     if away and not e["town"]:
         e["town"] = away.capitalize()
     e["area"] = "away" if away else "home"

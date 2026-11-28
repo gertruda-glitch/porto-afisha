@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "0 5 * * *"   # 05:00 UTC = 05:00 в Лиссабоне зимой, 06:00 летом
   workflow_dispatch:       # кнопка «Run workflow» для запуска вручную
+    inputs:
+      digest_now:
+        description: "Отправить дайджест в Telegram прямо сейчас"
+        type: boolean
+        default: false
   push:
     branches: [main]       # и после каждого изменения настроек
 
@@ -28,12 +33,20 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Собрать события
         run: python -m collector.collect
-      - name: Сохранить память кафе
+      - name: Уведомления в Telegram
+        # ошибка Telegram не должна мешать обновлению сайта
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_DIGEST: ${{ inputs.digest_now && '1' || '0' }}
+        run: python -m collector.notify
+      - name: Сохранить память (кафе и отправленные уведомления)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cafes_state.json
-          git diff --cached --quiet || (git commit -m "Кафе: сверка с OpenStreetMap" && git push)
+          git add data/
+          git diff --cached --quiet || (git commit -m "Память: кафе и уведомления" && git pull --rebase -q && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
