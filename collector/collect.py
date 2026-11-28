@@ -29,6 +29,7 @@ SOURCES = {  # имя в настройках → модуль
 
 def main():
     cfg = yaml.safe_load((ROOT / "config" / "interests.yaml").read_text(encoding="utf-8"))
+    cfg["places"] = yaml.safe_load((ROOT / "config" / "places.yaml").read_text(encoding="utf-8"))
     tz = ZoneInfo(cfg["city"]["timezone"])
     data = {"generated": datetime.now(tz).isoformat(timespec="minutes"),
             "weather": [], "events": [], "exhibitions": [], "posts": [], "status": []}
@@ -71,6 +72,21 @@ def main():
         if must:
             p["must_see"] = must
     data["week_limit"] = cfg.get("week_limit", 15)
+
+    # Поездки, фестивали по году, природа — страница сама решает, что показать сегодня
+    places = cfg["places"]
+    data["trips"] = {k: places["trips"][k] for k in ("max_drive_minutes", "min_score", "days_ahead")}
+    data["festivals"] = places.get("festivals", [])
+    data["festival_remind_days"] = places.get("festival_remind_days", 75)
+    data["seasonal"] = places.get("seasonal", [])
+    data["season_remind_days"] = places.get("season_remind_days", 21)
+    data["routes"] = places.get("routes", [])
+
+    # Посты про начало продаж билетов → в «Анонсы»
+    ticket_words = ["билет", "продаж", "on sale", "bilhetes", "pré-venda", "presale", "sold out", "sold-out"]
+    for p in data["posts"]:
+        if find_any(norm(p["text"]), ticket_words):
+            p["tickets"] = True
 
     js = "window.AFISHA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
     (ROOT / "site" / "data.js").write_text(js, encoding="utf-8")

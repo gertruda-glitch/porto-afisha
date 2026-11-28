@@ -135,6 +135,87 @@
       <div class="meta">${esc(p.channel)} · пост от ${short(p.posted)}</div></li>`).join("") ||
     '<li class="empty">Свежих постов нет.</li>';
 
+  // ── Поездки на день ──
+  const T = D.trips || { max_drive_minutes: 135, min_score: 40, days_ahead: 60 };
+  const notable = (e) => e.type === "Фестивали" || e.trips_only || e.must_see || e.favorite || e.score >= T.min_score;
+  const trips = D.events.filter((e) => e.area === "away" && e.drive && e.drive <= T.max_drive_minutes &&
+    e.date >= todayIso && e.date <= plus(T.days_ahead) && notable(e)).sort(byTime);
+  document.getElementById("trips").innerHTML = trips.map((e) => `<li>
+      <span class="d">${fmt(e.date)}</span> ${link(e.url, e.title)}${e.must_see ? ' <span class="tag star">★</span>' : ""}
+      <span class="p">${esc(e.town)} · ≈${e.drive >= 60 ? Math.floor(e.drive / 60) + " ч " + (e.drive % 60 ? e.drive % 60 + " мин" : "") : e.drive + " мин"}${e.place ? " · " + esc(e.place) : ""}</span>
+      ${e.reasons && e.reasons.length ? `<div class="why-s">${esc(e.reasons.join("; "))}</div>` : ""}
+      ${e.medieval_note ? `<div class="why-s">⚔ ${esc(e.medieval_note)}</div>` : ""}
+    </li>`).join("") || '<li class="empty">Ничего крупного рядом в ближайшие два месяца.</li>';
+
+  // ── Природа: сезонные явления ──
+  const MONTHS_FULL = ["январе", "феврале", "марте", "апреле", "мае", "июне", "июле", "августе", "сентябре", "октябре", "ноябре", "декабре"];
+  const window_ = (s) => {  // ближайшее окно (start, end) для 'MM-DD' — с учётом перехода через Новый год
+    const y = today.getFullYear();
+    for (const yy of [y - 1, y, y + 1]) {
+      const st = toDate(`${yy}-${s.start}`);
+      let en = toDate(`${yy}-${s.end}`);
+      if (en < st) en = toDate(`${yy + 1}-${s.end}`);
+      if (en >= today) return [st, en];
+    }
+  };
+  const daysTo = (d) => Math.round((d - today) / 864e5);
+  const season = (D.seasonal || []).map((s) => { const [st, en] = window_(s); return { s, st, en, in: daysTo(st) }; })
+    .filter((x) => x.in <= (D.season_remind_days || 21)).sort((a, b) => a.st - b.st);
+  document.getElementById("season").innerHTML = season.map(({ s, en, in: n }) => `
+    <div class="season ${n <= 0 ? "now" : ""}">
+      <div><strong>${esc(s.name)}</strong> <span class="tag ${n <= 0 ? "new" : "soon"}">${n <= 0 ? "сейчас, до " + short(iso(en)) : "через " + n + " дн."}</span></div>
+      <div class="meta">Куда: ${esc(s.where)}</div>
+      ${s.tip ? `<div class="meta">${esc(s.tip)}</div>` : ""}
+    </div>`).join("") || '<p class="empty">Ближайшие три недели — без особых сезонных явлений.</p>';
+
+  // ── Природа: маршруты на сухие дни ──
+  const dry = D.weather.filter((w) => !w.rainy && w.rain_prob < 40);
+  document.getElementById("dry-days").textContent = dry.length
+    ? "Сухие дни на неделе: " + dry.map((w) => fmt(w.date)).join("; ") + "."
+    : "На этой неделе дожди — прогулки лучше отложить.";
+  const routeLi = (r) => `<li>
+      <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + " " + r.where)}" target="_blank" rel="noopener">${esc(r.name)}</a>
+      <span class="p">${esc(r.where)} · ≈${r.drive} мин · ${esc(r.difficulty)} · ${esc(r.length)}</span>
+      <div class="why-s">🐕 ${r.dog === "не знаю" ? "с собакой — проверить" : "с собакой: " + esc(r.dog)}. ${esc(r.note || "")}</div>
+    </li>`;
+  const routes = D.routes || [];
+  const doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 864e5);
+  const picks = dry.length ? [0, 1, 2].map((i) => routes[(doy + i * 3) % routes.length]).filter(Boolean) : [];
+  document.getElementById("routes").innerHTML = picks.map(routeLi).join("");
+  document.getElementById("routes-all").innerHTML = routes.map(routeLi).join("");
+
+  // ── Анонсы ──
+  const farFrom = plus(35);
+  const big = (e) => e.must_see || e.favorite || (e.type === "Фестивали" && e.score >= 40) || e.score >= 60;
+  const reachable = (e) => e.area === "home" || (e.drive && e.drive <= T.max_drive_minutes) || e.must_see || e.favorite;
+  const ann = D.events.filter((e) => e.date > farFrom && big(e) && reachable(e)).sort(byTime);
+  document.getElementById("announce").innerHTML = ann.map((e) => `<li>
+      <span class="d">${fmt(e.date)}</span> ${link(e.url, e.title)}${e.must_see ? ' <span class="tag star">★</span>' : ""}
+      <span class="p">${esc(e.area === "home" ? (e.place || "Порту") : (e.town || "") + (e.place ? " · " + e.place : ""))}</span>
+      ${e.reasons && e.reasons.length ? `<div class="why-s">${esc(e.reasons.join("; "))}</div>` : ""}
+    </li>`).join("") || '<li class="empty">Пока ничего крупного дальше месяца.</li>';
+
+  // фестивали по году: напоминание заранее до обычного месяца
+  const fr = (D.festivals || []).map((f) => {
+    let d = new Date(today.getFullYear(), f.month - 1, f.day || 1, 12);
+    const endOfMonth = new Date(today.getFullYear(), f.month, 0, 12);
+    if (endOfMonth < today) d = new Date(today.getFullYear() + 1, f.month - 1, f.day || 1, 12);
+    return { f, d, n: daysTo(d) };
+  }).filter((x) => x.n > 0 && x.n <= (D.festival_remind_days || 75)).sort((a, b) => a.d - b.d);
+  document.getElementById("fest-remind").innerHTML = fr.map(({ f, n }) => {
+    const url = f.url || "https://www.google.com/search?q=" + encodeURIComponent(f.name + " " + (today.getFullYear() + (n > 300 ? 1 : 0)));
+    return `<li><span class="d">через ${n} дн.</span> ${link(url, f.name)}
+      <span class="p">${esc(f.where)} · обычно в ${MONTHS_FULL[f.month - 1]}${f.day ? ", " + f.day + "-го" : ""} — даты уточнить</span>
+      <div class="why-s">${esc(f.style || "")}</div></li>`;
+  }).join("") || '<li class="empty">В ближайшие 2,5 месяца больших ежегодных фестивалей нет.</li>';
+
+  const tk = (D.posts || []).filter((p) => p.tickets).sort((a, b) => b.posted.localeCompare(a.posted));
+  if (tk.length) {
+    document.getElementById("tickets-wrap").hidden = false;
+    document.getElementById("tickets").innerHTML = tk.map((p) =>
+      `<li><span class="d">пост ${short(p.posted)}</span> ${link(p.url, p.title)} <span class="p">${esc(p.channel)}</span></li>`).join("");
+  }
+
   // ── Telegram-события без города ──
   const unclear = D.events.filter((e) => e.area === "unknown" && e.date >= todayIso).sort(byTime);
   if (unclear.length) {

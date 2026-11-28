@@ -238,7 +238,7 @@ topics:
             illustration, иллюстрац, galeria, gallery, галере, vernissage]
   - reason: "открытая мастерская / маркет / воркшоп"
     weight: 30
-    words: [open studio, atelier aberto, ateliers abertos, mercado, market, маркет, барахолк, feira, flea,
+    words: [open studio, atelier aberto, ateliers abertos, mercado, market, маркет, барахолк, feira de, feira do, feira da, feirinha, flea,
             vintage, workshop, воркшоп, oficina, мастер-класс, coletivo, коллектив]
   - reason: "научно-популярная лекция"
     weight: 30
@@ -346,6 +346,17 @@ sources:
           - https://www.songkick.com/metro-areas/31805-portugal-porto
           - https://www.songkick.com/metro-areas/31805-portugal-porto?page=2
           - https://www.songkick.com/metro-areas/31805-portugal-porto?page=3
+          - https://www.songkick.com/metro-areas/31805-portugal-porto?page=4
+          - https://www.songkick.com/metro-areas/31805-portugal-porto?page=5
+          - https://www.songkick.com/metro-areas/31805-portugal-porto?page=6
+          # соседние города — для «Поездок»
+          - https://www.songkick.com/metro-areas/70246-portugal-guimaraes
+          - https://www.songkick.com/metro-areas/31799-portugal-coimbra
+          - https://www.songkick.com/metro-areas/31796-portugal-aveiro
+          # Лиссабон — только для «Анонсов», если там ваши артисты
+          - https://www.songkick.com/metro-areas/28714-portugal-lisbon
+          - https://www.songkick.com/metro-areas/28714-portugal-lisbon?page=2
+          - https://www.songkick.com/metro-areas/28714-portugal-lisbon?page=3
       - name: Viral Agenda
         urls:
           - https://www.viralagenda.com/pt/porto

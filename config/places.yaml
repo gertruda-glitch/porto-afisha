@@ -1,0 +1,248 @@
+# ─────────────────────────────────────────────
+#  Поездки, фестивали и природа.
+#  Время в пути — примерное, на машине от центра Порту.
+#  Даты сезонных явлений — «обычно»: природа каждый год сдвигается.
+# ─────────────────────────────────────────────
+
+# ═════════════ ПОЕЗДКИ НА ДЕНЬ ═════════════
+trips:
+  max_drive_minutes: 135   # дальше этого в «Поездки» не берём
+  min_score: 30            # только крупное и примечательное (фестивали берём всегда)
+  days_ahead: 60           # на сколько дней вперёд показывать
+  towns:                   # название: [минуты в пути, слова для поиска]
+    Санта-Мария-да-Фейра: [30, santa maria da feira, perlim]
+    Эшпинью: [25, espinho]
+    Санту-Тирсу: [30, santo tirso]
+    Пенафиел: [35, penafiel]
+    Овар: [40, ovar]
+    Амаранте: [45, amarante]
+    Барселуш: [45, barcelos]
+    Брага: [50, braga, брага]
+    Гимарайнш: [50, guimarães, guimaraes, гимарайнш]
+    Понте-де-Лима: [55, ponte de lima]
+    Авейру: [60, aveiro, авейру]
+    Агеда: [60, águeda, agueda]
+    Арока: [60, arouca]
+    Виана-ду-Каштелу: [60, viana do castelo]
+    Вагуш: [70, vagos]
+    Вила-Реал: [70, vila real]
+    Вила-Прая-де-Анкора: [70, âncora, ancora]
+    Пезу-да-Регуа: [75, régua, regua, peso da régua]
+    Каминья / Вилар-де-Моуруш: [75, caminha, vilar de mouros]
+    Коимбра: [80, coimbra, коимбр]
+    Паредеш-де-Кора: [80, paredes de coura]
+    Ламегу: [85, lamego]
+    Визеу: [85, viseu]
+    Мангуалде: [85, mangualde]
+    Шавеш: [105, chaves]
+    Лейрия: [110, leiria]
+    Томар: [120, tomar, cem soldos]
+    Вила-Нова-де-Фош-Коа: [120, foz côa, foz coa]
+    Браганса: [130, bragança, braganca]
+
+# ═════════════ ФЕСТИВАЛИ ПО ГОДУ ═════════════
+# Даты каждый год разные, поэтому здесь — обычный месяц.
+# Если фестиваль появится в Songkick или городской афише с точной датой,
+# он попадёт в «Анонсы» сам. Отсюда — напоминание заранее.
+# style: что это за событие (для средневековых — насколько аутентично, если известно)
+festivals:
+  - name: Primavera Sound Porto
+    month: 6
+    where: Порту, Parque da Cidade
+    style: большой инди/альтернативный фестиваль
+  - name: Serralves em Festa
+    month: 6
+    where: Порту, Serralves
+    style: 40 часов искусства и музыки, бесплатно
+  - name: São João
+    month: 6
+    day: 23
+    where: Порту, весь город
+    style: главная ночь города, 23→24 июня
+  - name: Braga Romana
+    month: 5
+    where: Брага
+    style: римская историческая ярмарка; массовое городское событие
+  - name: Viagem Medieval em Terra de Santa Maria
+    month: 8
+    where: Санта-Мария-да-Фейра
+    style: крупнейший средневековый фестиваль страны; массовый, много постановок
+    url: https://www.viagemmedieval.com/
+  - name: Vagos Metal Fest
+    month: 8
+    where: Вагуш
+    style: метал-фестиваль
+    url: https://vagosmetalfest.com/
+  - name: Paredes de Coura
+    month: 8
+    where: Паредеш-де-Кора
+    style: инди/альтернатива у реки, один из главных фестивалей Португалии
+  - name: Vilar de Mouros
+    month: 8
+    where: Каминья
+    style: рок и пост-панк, часто легенды 80-х
+  - name: Sonic Blast
+    month: 8
+    where: Вила-Прая-де-Анкора
+    style: стоунер, психоделия, дум
+  - name: Entremuralhas
+    month: 8
+    where: Лейрия, замок
+    style: готик- и дарк-фестиваль
+  - name: Bons Sons
+    month: 8
+    where: Сен-Солдуш (Томар)
+    style: португальская альтернатива в деревне
+  - name: Porto Pride
+    month: 9
+    where: Порту
+    style: прайд-фестиваль (марш обычно в июне–июле)
+  - name: Semibreve
+    month: 10
+    where: Брага
+    style: электроника и экспериментальная музыка
+  - name: Queer Porto
+    month: 11
+    where: Порту, Batalha
+    style: квир-кинофестиваль
+    url: https://www.queerporto.pt/
+  - name: Misty Fest
+    month: 11
+    where: Порту, Casa da Música
+    style: джаз, world, кроссовер
+festival_remind_days: 75   # за сколько дней до обычного месяца напоминать
+
+# ═════════════ ПРИРОДА И СЕЗОННОЕ ═════════════
+# start/end — месяц-день (MM-DD). Напоминание — за remind_days дней до начала.
+season_remind_days: 21
+seasonal:
+  - name: Камелии в садах Порту
+    start: "01-15"
+    end: "03-15"
+    where: Casa Tait, Jardins do Palácio de Cristal, Jardim Botânico do Porto
+    tip: Порту называют городом камелий; в марте бывают выставки камелий.
+  - name: Цветение миндаля
+    start: "02-15"
+    end: "03-20"
+    where: Douro Superior — Вила-Нова-де-Фош-Коа, Торре-де-Монкорву, Фрейшу-де-Эшпада-а-Синта (~2 ч)
+    tip: Ехать на будни, чтобы меньше людей; по дороге — смотровые площадки над Дору.
+  - name: Водопады на пике после дождей
+    start: "12-01"
+    end: "04-15"
+    where: Frecha da Mizarela (Serra da Freita, ~1 ч 15), Cascata do Arado (Gerês, ~1 ч 45)
+    tip: Лучше через 1–2 сухих дня после сильного дождя — тропы не такие скользкие.
+  - name: Лампрея (минога) — сезон
+    start: "01-15"
+    end: "04-15"
+    where: Минью — Монсан, Валенса; рестораны в Порту тоже подают
+    tip: Гастрономический сезон, для поездки с обедом.
+  - name: Черешня в Резенде
+    start: "05-20"
+    end: "06-30"
+    where: Резенде, долина Дору (~1 ч 15)
+    tip: Конец мая — июнь — ярмарка черешни, можно покупать у фермеров.
+  - name: Сардины и Santos Populares
+    start: "06-01"
+    end: "06-30"
+    where: Порту, Гая, Матозиньюш
+    tip: Ночь São João — 23→24 июня.
+  - name: Сбор винограда в долине Дору
+    start: "09-10"
+    end: "10-10"
+    where: Пезу-да-Регуа, Пиньян (~1 ч 30)
+    tip: Многие кинты принимают на «вендиму» по записи — заранее.
+  - name: Осенние виноградники Дору
+    start: "10-20"
+    end: "11-20"
+    where: Пиньян, смотровая São Leonardo de Galafura, дорога N222
+    tip: Красные и золотые склоны; лучше в солнечный день.
+  - name: Осенняя листва в Жерейше
+    start: "10-25"
+    end: "11-30"
+    where: Gerês — Mata da Albergaria, Portela do Homem (~1 ч 45)
+    tip: В национальном парке есть правила для собак и машин — проверить перед поездкой.
+  - name: Сан-Мартинью и каштаны
+    start: "11-08"
+    end: "11-12"
+    where: везде, ярмарки каштанов в Траз-уш-Монтиш
+    tip: 11 ноября — magusto, жареные каштаны и молодое вино.
+  - name: Зимующие птицы в эстуарии Дору и Риа-де-Авейру
+    start: "11-15"
+    end: "02-28"
+    where: Reserva Natural Local do Estuário do Douro (Гая), солончаки Авейру (фламинго)
+    tip: Бинокль; утром тише и больше птиц.
+
+# ═════════════ МАРШРУТЫ ═════════════
+# difficulty: лёгкий / средний.  dog: да / нет / не знаю (тогда «проверить»).
+# Сведения про собак — только если они известны; иначе «не знаю».
+routes:
+  - name: Ecopista do Tâmega
+    where: Амаранте
+    drive: 45
+    length: до 40 км, можно любой отрезок
+    difficulty: лёгкий
+    dog: да (на поводке)
+    note: Бывшая железная дорога, ровно; подходит и для велосипеда.
+  - name: Ecopista do Rio Minho
+    where: Валенса — Монсан
+    drive: 75
+    length: 18 км в одну сторону
+    difficulty: лёгкий
+    dog: да (на поводке)
+    note: Вдоль реки, граница с Испанией.
+  - name: Passadiços do Paiva
+    where: Арока
+    drive: 60
+    length: 8,7 км в одну сторону
+    difficulty: средний
+    dog: нет (по правилам маршрута)
+    note: Деревянные мостки и много ступеней; билеты по записи. Рядом — подвесной мост 516 Arouca.
+  - name: Frecha da Mizarela
+    where: Serra da Freita, Арока
+    drive: 75
+    length: короткие тропы к смотровой и вниз к водопаду
+    difficulty: средний
+    dog: не знаю
+    note: Один из самых высоких водопадов страны; лучше после дождей.
+  - name: Parque das Serras do Porto
+    where: Валонгу
+    drive: 25
+    length: тропы от 3 до 15 км
+    difficulty: средний
+    dog: не знаю
+    note: Холмы, старые шахты и река Ферейра — ближе всего к городу.
+  - name: Senda Litoral / мостки вдоль океана
+    where: Матозиньюш — Лавра — Вила-ду-Конди
+    drive: 20
+    length: сколько захочется
+    difficulty: лёгкий
+    dog: не знаю
+    note: Мостки по дюнам вдоль пляжей; хорошо на закате.
+  - name: Reserva Natural Local do Estuário do Douro
+    where: Гая, Кабеделу
+    drive: 20
+    length: 2–4 км
+    difficulty: лёгкий
+    dog: не знаю
+    note: Птицы, дюны, устье Дору.
+  - name: Mata Nacional do Buçaco
+    where: Луз (Мельяда)
+    drive: 80
+    length: тропы 2–6 км
+    difficulty: лёгкий
+    dog: не знаю
+    note: Старый лес с дворцом и монастырём.
+  - name: Trilho da Cascata do Arado
+    where: Gerês
+    drive: 105
+    length: около 3 км
+    difficulty: средний
+    dog: не знаю
+    note: Водопад и смотровые; в национальном парке свои правила — проверить.
+  - name: Miradouro de São Leonardo de Galafura
+    where: долина Дору, у Пезу-да-Регуа
+    drive: 80
+    length: прогулка у смотровой
+    difficulty: лёгкий
+    dog: не знаю
+    note: Одна из лучших панорам Дору; сочетать с кинтой.

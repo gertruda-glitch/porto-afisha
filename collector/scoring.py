@@ -59,7 +59,7 @@ TYPES = [  # (тип, слова) — проверяются по порядку
                 "clubbing", "recital", "listen", "sala suggia"]),
     ("Выставки и искусство", ["exposição", "exhibition", "выставк", "visita guiada",
                               "guided tour", "arte", "art", "galeria", "gallery"]),
-    ("Маркеты и воркшопы", ["market", "mercado", "feira", "workshop", "oficina", "маркет",
+    ("Маркеты и воркшопы", ["market", "mercado", "feira de", "feira do", "feirinha", "workshop", "oficina", "маркет",
                             "ярмарк", "мастер-класс", "барахолк"]),
     ("Сцена", ["teatro", "theatre", "theater", "dança", "dance", "спектакл", "stage",
                "performance", "перформанс", "ópera", "опера", "балет", "show", "шоу"]),
@@ -114,6 +114,8 @@ def score_event(e, cfg):
         if found(names):
             fav_hits.append(name)
             add(W.get("favorite", 60), f"{name} — из любимых" + (f" ({note})" if note else ""))
+    if fav_hits:
+        e["favorite"] = fav_hits
     for key, similar in (cfg.get("similar_artists") or {}).items():
         hit = next((s for s in similar if has(hay, s, whole=True)), None)
         if hit and key not in must_hits and key not in fav_hits:
@@ -154,6 +156,12 @@ def score_event(e, cfg):
     hits.sort(key=lambda t: -t["weight"])
     for i, t in enumerate(hits):
         add(t["weight"] if i == 0 else round(t["weight"] / 3), t["reason"])
+    if any("средневеков" in t["reason"] for t in hits):  # насколько аутентично — если понятно из описания
+        if find_any(hay, ["recriação histórica", "recriacao historica", "recriadores", "reenactment", "reenactors",
+                          "reconstituição", "living history", "acampamento", "реконструктор"]):
+            e["medieval_note"] = "в описании — реконструкторы, похоже на аутентичное"
+        elif find_any(hay, ["animação infantil", "animacao infantil", "para crianças", "espetáculos de rua"]):
+            e["medieval_note"] = "в описании — шоу и детская программа"
     category = next((t["category"] for t in hits if t.get("category")), None)
     if category:
         e["type"] = category  # «Квир и лесби», «Вечеринки» — отдельные разделы фильтра
@@ -189,7 +197,15 @@ def score_event(e, cfg):
     # ── улица и география ──
     e["outdoor"] = bool(find_any(title_part if not e.get("from_telegram") else hay, OUTDOOR))
     where = hay if e.get("from_telegram") else norm(e.get("place", ""))
-    away = find_any(where, cfg.get("other_places", []))
+    e["town"], e["drive"] = None, None
+    towns = ((cfg.get("places") or {}).get("trips") or {}).get("towns") or {}
+    for town, spec in towns.items():
+        if find_any(where, [str(w) for w in spec[1:]]):
+            e["town"], e["drive"] = town, spec[0]
+            break
+    away = e["town"] or find_any(where, cfg.get("other_places", []))
+    if away and not e["town"]:
+        e["town"] = away.capitalize()
     e["area"] = "away" if away else "home"
     if e.get("from_telegram") and not away and not find_any(where, cfg.get("home_area", [])):
         e["area"] = "unknown"   # в посте не сказано, какой город
