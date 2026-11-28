@@ -216,6 +216,50 @@
       `<li><span class="d">пост ${short(p.posted)}</span> ${link(p.url, p.title)} <span class="p">${esc(p.channel)}</span></li>`).join("");
   }
 
+  // ── Кафе ──
+  const C = D.cafes || [];
+  const cs = { diet: "все", city: "все", all: false };
+  const DIETS = { "все": () => true, "только веган": (p) => p.vegan === "only",
+    "есть веганское": (p) => p.vegan === "yes" || p.vegan === "limited", "без глютена": (p) => !!p.gluten_free };
+  const cityList = ["все", ...[...new Set(C.map((p) => p.city))].sort()];
+  const cafeChips = (id, opts, key) => {
+    const el = document.getElementById(id);
+    el.innerHTML = opts.map((o) => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("");
+    el.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; cs[key] = b.dataset.v; cs.all = false; renderCafes(); });
+  };
+  cafeChips("cafe-diet", Object.keys(DIETS), "diet");
+  cafeChips("cafe-city", cityList, "city");
+  const nNew = C.filter((p) => p.new).length, nClosed = C.filter((p) => p.maybe_closed).length;
+  document.getElementById("cafes-hint").textContent =
+    `${C.length} мест из OpenStreetMap и вашего списка (config/cafes_manual.txt). Сверка с OpenStreetMap раз в неделю` +
+    (D.cafes_checked ? `, последняя — ${short(D.cafes_checked)}` : "") + `. Новых: ${nNew}, возможно закрылись: ${nClosed}.`;
+  function renderCafes() {
+    for (const [id, key] of [["cafe-diet", "diet"], ["cafe-city", "city"]])
+      document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset.v === cs[key]));
+    const list = C.filter((p) => DIETS[cs.diet](p) && (cs.city === "все" || p.city === cs.city));
+    const shown = cs.all ? list : list.slice(0, 20);
+    document.getElementById("cafes").innerHTML = shown.map((p) => {
+      const tags = [];
+      if (p.vegan === "only") tags.push('<span class="tag new">100% веган</span>');
+      if (p.gluten_free) tags.push('<span class="tag rain">без глютена</span>');
+      if (p.new) tags.push('<span class="tag star">новое</span>');
+      if (p.maybe_closed) tags.push('<span class="tag soon">возможно, закрылось</span>');
+      if (p.manual) tags.push('<span class="tag">из вашего списка</span>');
+      const map = p.lat ? `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`
+        : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.name + " " + p.city);
+      const bits = [p.kind, p.city, p.vegan === "yes" ? "есть веганское" : p.vegan === "limited" ? "немного веганского" : ""]
+        .filter(Boolean).map(esc).join(" · ");
+      return `<li class="${p.maybe_closed ? "closed" : ""}">${link(p.website || map, p.name)} ${tags.join("")}
+        <span class="p">${bits}${p.hours ? " · " + esc(p.hours) : ""}${p.note ? " · " + esc(p.note) : ""}
+        · <a href="${esc(map)}" target="_blank" rel="noopener">на карте</a></span></li>`;
+    }).join("") || '<li class="empty">Под эти фильтры ничего нет.</li>';
+    const more = document.getElementById("cafes-more");
+    more.hidden = list.length <= 20;
+    more.textContent = cs.all ? "свернуть" : `показать все ${list.length}`;
+  }
+  document.getElementById("cafes-more").addEventListener("click", () => { cs.all = !cs.all; renderCafes(); });
+  renderCafes();
+
   // ── Telegram-события без города ──
   const unclear = D.events.filter((e) => e.area === "unknown" && e.date >= todayIso).sort(byTime);
   if (unclear.length) {
@@ -225,7 +269,7 @@
   }
 
   // ── статус источников ──
-  const NAMES = { manual: "Ручные события (config/manual_events.txt)", weather: "Погода (Open-Meteo)", serralves: "Serralves", casadamusica: "Casa da Música",
+  const NAMES = { cafes: "Кафе (OpenStreetMap)", manual: "Ручные события (config/manual_events.txt)", weather: "Погода (Open-Meteo)", serralves: "Serralves", casadamusica: "Casa da Música",
     agenda_porto: "Agenda Porto (весь город + Bar of Soap)", feeds: "Songkick, Viral Agenda, Eventbrite, Meetup", telegram: "Telegram" };
   document.getElementById("status").innerHTML = D.status.map((s) =>
     `<li class="${s.ok ? "" : "bad"}">${s.ok ? "✓" : "⚠"} ${NAMES[s.source] || s.source}: ${s.count}${s.message ? " — " + esc(s.message) : ""}</li>`

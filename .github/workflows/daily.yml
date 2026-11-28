@@ -9,7 +9,7 @@ on:
     branches: [main]       # и после каждого изменения настроек
 
 permissions:
-  contents: read
+  contents: write   # чтобы сохранять память кафе (data/cafes_state.json)
   pages: write
   id-token: write
 
@@ -28,6 +28,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Собрать события
         run: python -m collector.collect
+      - name: Сохранить память кафе
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cafes_state.json
+          git diff --cached --quiet || (git commit -m "Кафе: сверка с OpenStreetMap" && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

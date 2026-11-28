@@ -128,3 +128,5 @@ details summary::after { content: " ▾"; color: var(--muted); }
 .routes .p { color: var(--muted); font-size: 13px; display: block; }
 .all-routes { margin-top: 10px; font-size: 14px; }
 .all-routes summary { color: var(--accent); }
+.routes li.closed { opacity: 0.55; }
+#cafe-city { margin-bottom: 10px; }

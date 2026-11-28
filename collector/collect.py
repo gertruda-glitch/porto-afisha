@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from collector import cafes
 from collector.dedup import dedup, dedup_exhibitions
 from collector.scoring import artists, find_any, limit_fado, norm, score_event
 from collector.sources import agenda_porto, casadamusica, feeds, manual, serralves, telegram, weather
@@ -81,6 +82,16 @@ def main():
     data["seasonal"] = places.get("seasonal", [])
     data["season_remind_days"] = places.get("season_remind_days", 21)
     data["routes"] = places.get("routes", [])
+
+    # Кафе: OpenStreetMap раз в неделю + ручной список
+    try:
+        data["cafes"], err, data["cafes_checked"] = cafes.collect(cfg)
+        data["status"].append({"source": "cafes", "ok": not err, "count": len(data["cafes"]), "message": err})
+        print(f"{'✓' if not err else '⚠'} cafes: {len(data['cafes'])} мест" + (f" ({err})" if err else ""))
+    except Exception as e:
+        traceback.print_exc()
+        data["cafes"] = []
+        data["status"].append({"source": "cafes", "ok": False, "count": 0, "message": str(e)})
 
     # Посты про начало продаж билетов → в «Анонсы»
     ticket_words = ["билет", "продаж", "on sale", "bilhetes", "pré-venda", "presale", "sold out", "sold-out"]
