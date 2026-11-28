@@ -3,108 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Афиша Порту</title>
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
+
 <header class="top">
-  <h1>Афиша Порту</h1>
-  <p class="updated" id="updated"></p>
+  <div class="brand">
+    <h1>Афиша<br>Порту</h1>
+    <p class="updated" id="updated"></p>
+  </div>
+  <div class="wx" id="weather" aria-label="Погода на 7 дней"></div>
 </header>
 
+<nav class="nav" id="nav">
+  <a href="#week">Неделя</a>
+  <a href="#month">Месяц</a>
+  <a href="#exhibitions">Выставки</a>
+  <a href="#trips">Поездки и природа</a>
+  <a href="#cafes">Кафе</a>
+  <a href="#announce">Анонсы</a>
+</nav>
+
 <main>
-  <section id="must-section" hidden>
-    <div class="must" id="must"></div>
-  </section>
-
-  <section>
-    <h2>Погода на 7 дней</h2>
-    <div class="weather" id="weather"></div>
-  </section>
-
-  <div class="filters" id="filters">
-    <div class="chips" id="type-filter"></div>
-    <div class="chips" id="day-filter"></div>
-  </div>
-
-  <section>
-    <h2>Эта неделя</h2>
-    <ul class="cards" id="week"></ul>
-    <button class="more" id="week-more" hidden></button>
-  </section>
-
-  <section>
-    <h2>Выставки сейчас</h2>
-    <ul class="exhibitions" id="exhibitions"></ul>
-  </section>
-
-  <section>
-    <h2>Ближайший месяц</h2>
-    <p class="hint">Только то, что подходит под ваши интересы.</p>
-    <div id="month"></div>
-  </section>
-
-  <section>
-    <h2>Поездки на день</h2>
-    <p class="hint">Крупное и примечательное в пределах ~2 часов на машине, на 2 месяца вперёд.</p>
-    <ul class="compact trips" id="trips"></ul>
-  </section>
-
-  <section>
-    <h2>Природа и сезонное</h2>
-    <div id="season"></div>
-    <h3 class="wk">Куда пойти гулять</h3>
-    <p class="hint" id="dry-days"></p>
-    <ul class="routes" id="routes"></ul>
-    <details class="all-routes">
-      <summary>Все маршруты</summary>
-      <ul class="routes" id="routes-all"></ul>
-    </details>
-  </section>
-
-  <section>
-    <h2>Анонсы на будущее</h2>
-    <p class="hint">Дальше месяца: крупные концерты, фестивали, начало продаж билетов.</p>
-    <ul class="compact" id="announce"></ul>
-    <h3 class="wk">Фестивали по году</h3>
-    <ul class="compact" id="fest-remind"></ul>
-    <div id="tickets-wrap" hidden>
-      <h3 class="wk">Билеты: свежие новости</h3>
-      <ul class="compact" id="tickets"></ul>
+  <section class="must" id="must-section" hidden>
+    <div class="sec-label"><span class="star">★</span> Ваши артисты</div>
+    <div class="sec-body">
+      <ul class="rows" id="must"></ul>
+      <button class="link-btn" id="must-restore" hidden></button>
     </div>
   </section>
 
-  <section>
-    <h2>Веганские и безглютеновые кафе</h2>
-    <p class="hint" id="cafes-hint"></p>
-    <div class="chips" id="cafe-diet"></div>
-    <div class="chips" id="cafe-city"></div>
-    <ul class="routes" id="cafes"></ul>
-    <button class="more" id="cafes-more" hidden></button>
+  <section class="sec" id="week">
+    <div class="sec-label"><span class="num">01</span> Неделя<span class="sub" id="week-range"></span></div>
+    <div class="sec-body">
+      <div class="filters">
+        <div class="chips" id="type-filter"></div>
+        <div class="chips" id="day-filter"></div>
+      </div>
+      <div class="featured" id="featured"></div>
+      <ul class="rows" id="week-rows"></ul>
+      <button class="link-btn" id="week-more" hidden></button>
+    </div>
   </section>
 
-  <section>
-    <details>
-      <summary><h2>Свежее в Telegram</h2></summary>
-      <p class="hint">Все посты за 30 дней. Из постов с датой и словами вроде «концерт» или «выставка» события уже попали в списки выше.</p>
-      <ul class="posts" id="posts"></ul>
-    </details>
+  <section class="sec" id="exhibitions">
+    <div class="sec-label"><span class="num">02</span> Выставки сейчас</div>
+    <div class="sec-body">
+      <ul class="rows compact" id="exh-rows"></ul>
+      <button class="link-btn" id="exh-more" hidden></button>
+    </div>
   </section>
 
-  <section id="unclear-section" hidden>
-    <h3 class="small-h">Проверить: город неясен</h3>
-    <p class="hint">События из Telegram, где не сказано, в каком городе. В списки выше они не попали.</p>
-    <ul class="compact" id="unclear"></ul>
+  <section class="sec" id="month">
+    <div class="sec-label"><span class="num">03</span> Месяц<span class="sub">только то, что подходит под интересы</span></div>
+    <div class="sec-body" id="month-body"></div>
+  </section>
+
+  <section class="sec" id="trips">
+    <div class="sec-label"><span class="num">04</span> Поездки и природа</div>
+    <div class="sec-body">
+      <h3 class="sub-h">Поездки на день <span>до ~2 ч на машине, 2 месяца вперёд</span></h3>
+      <ul class="rows" id="trip-rows"></ul>
+      <h3 class="sub-h">Сезонное</h3>
+      <ul class="rows" id="season"></ul>
+      <h3 class="sub-h">Куда пойти гулять <span id="dry-days"></span></h3>
+      <ul class="rows" id="routes"></ul>
+      <details class="more-details">
+        <summary>Все маршруты</summary>
+        <ul class="rows" id="routes-all"></ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="announce">
+    <div class="sec-label"><span class="num">05</span> Анонсы<span class="sub">дальше месяца</span></div>
+    <div class="sec-body">
+      <ul class="rows" id="announce-rows"></ul>
+      <h3 class="sub-h">Фестивали по году <span>даты уточнить на сайтах</span></h3>
+      <ul class="rows" id="fest-remind"></ul>
+      <div id="tickets-wrap" hidden>
+        <h3 class="sub-h">Билеты: свежие новости</h3>
+        <ul class="rows" id="tickets"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="cafes">
+    <div class="sec-label"><span class="num">06</span> Кафе<span class="sub">веганское и без глютена</span></div>
+    <div class="sec-body">
+      <div class="filters">
+        <div class="chips" id="cafe-diet"></div>
+        <div class="chips" id="cafe-city"></div>
+      </div>
+      <ul class="rows compact" id="cafe-rows"></ul>
+      <button class="link-btn" id="cafes-more" hidden></button>
+      <p class="note" id="cafes-hint"></p>
+    </div>
+  </section>
+
+  <section class="sec service">
+    <div class="sec-label"><span class="num">—</span> Служебное</div>
+    <div class="sec-body">
+      <div id="unclear-section" hidden>
+        <h3 class="sub-h">Проверить: город неясен <span>посты из Telegram, где не сказано, в каком городе</span></h3>
+        <ul class="rows compact" id="unclear"></ul>
+      </div>
+      <details class="more-details">
+        <summary>Свежее в Telegram</summary>
+        <ul class="rows compact" id="posts"></ul>
+      </details>
+      <details class="more-details">
+        <summary>Источники сегодня</summary>
+        <ul class="status" id="status"></ul>
+        <p class="note" id="hidden-note"></p>
+      </details>
+    </div>
   </section>
 </main>
 
-<footer>
-  <h3>Источники сегодня</h3>
-  <ul id="status"></ul>
-  <p id="hidden-note"></p>
-</footer>
-
-<script src="data.js"></script>
-<script src="app.js"></script>
+<!-- свежие данные каждый раз, а не из кэша браузера -->
+<script>document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
