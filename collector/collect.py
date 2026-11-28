@@ -15,7 +15,7 @@ from collector import cafes
 from collector.common import save_title_cache
 from collector.dedup import dedup, dedup_exhibitions, group_recurring
 from collector.scoring import artists, find_any, limit_fado, norm, score_event
-from collector.sources import agenda_porto, casadamusica, feeds, manual, serralves, telegram, weather
+from collector.sources import agenda_porto, casadamusica, feeds, fienta, manual, serralves, telegram, weather
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = {  # имя в настройках → модуль
@@ -24,6 +24,7 @@ SOURCES = {  # имя в настройках → модуль
     "casadamusica": casadamusica,
     "agenda_porto": agenda_porto,
     "feeds": feeds,
+    "fienta": fienta,
     "manual": manual,
     "telegram": telegram,
 }

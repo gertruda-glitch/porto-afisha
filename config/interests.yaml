@@ -376,6 +376,10 @@ sources:
       - name: Meetup
         urls:
           - https://www.meetup.com/find/?location=pt--Porto&source=EVENTS
+  fienta:                # билетная площадка Fienta (открытое API) — там же Nope Bar
+    enabled: true
+    country: PT
+    max_pages: 5
   manual:                # ваши ручные события: файл config/manual_events.txt
     enabled: true
   telegram:
@@ -385,8 +389,7 @@ sources:
       - ptascaporto
       # Квир: Queer Porto (queerporto.pt) — подключим к «Анонсам» на этапе 4.
       # Porto Pride, ZOOM, Café Lusitano и др. — только соцсети: вносить вручную.
-      # Nope Bar — только Telegram-чат и Instagram (instagram.com/nopenopenbar):
-      # автоматически не читается, их события вносите в config/manual_events.txt
+      # Nope Bar — свой канал закрыт, но их события продаются через Fienta (подключено выше)
 
 # ═════════════ УВЕДОМЛЕНИЯ В TELEGRAM ═════════════
 # Ключ бота и ваш chat id хранятся не здесь, а в секретах репозитория на GitHub

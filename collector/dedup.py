@@ -12,7 +12,7 @@ from collector.scoring import norm
 
 # Чем меньше число, тем источник надёжнее (его запись и остаётся)
 RANK = ["Вручную", "Serralves", "Casa da Música", "(через Agenda Porto)", "Agenda Porto",
-        "Songkick", "Viral Agenda", "Eventbrite", "Meetup", "Telegram"]
+        "Songkick", "Fienta", "Viral Agenda", "Eventbrite", "Meetup", "Telegram"]
 
 
 def rank(source):

@@ -62,6 +62,7 @@ SOURCE_TAGS = [  # (слово в разделе/теге источника, т
     ("film", "Кино"), ("screening", "Кино"), ("talk", "Лекции"), ("lecture", "Лекции"),
     ("show", "Сцена"), ("theatre", "Сцена"), ("dance", "Сцена"), ("stage", "Сцена"),
     ("music and clubbing", "Музыка"), ("art & exhibitions", "Выставки и искусство"),
+    ("families", "Другое"),
 ]
 SECTIONS = ["music and clubbing", "art & exhibitions", "out and about", "sports and motion",
             "talks", "film", "stage", "families"]

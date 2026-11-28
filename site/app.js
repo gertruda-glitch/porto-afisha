@@ -168,8 +168,8 @@
 
     const week = local.filter((e) => e.date <= weekEnd && pass(e))
       .sort((a, b) => (!!a.sold_out - !!b.sold_out) || (b.score - a.score) || byTime(a, b));
-    // главное — карточками: до 4 самых подходящих (с хорошим запасом очков)
-    const top = week.filter((e) => !e.sold_out && e.score >= 50).slice(0, 4);
+    // главное — карточками: 6 самых подходящих (две ровные строки по три)
+    const top = week.filter((e) => !e.sold_out && e.score > 0).slice(0, 6);
     const rest = week.filter((e) => !top.includes(e));
     const limit = Math.max((D.week_limit || 15) - top.length, 0);
     $("featured").innerHTML = top.map(feat).join("");
@@ -340,7 +340,7 @@
     <li><div class="when">${short(p.posted)}</div><div class="main"><div class="title">${link(p.url, p.title)}${p.must_see ? `<span class="tag star">★ ${esc(p.must_see.join(", "))}</span>` : ""}</div></div>
     <div class="why">${esc(p.channel)}</div></li>`).join("") || '<li class="empty">Свежих постов нет.</li>';
   const NAMES = { cafes: "Кафе (OpenStreetMap)", manual: "Ручные события", weather: "Погода (Open-Meteo)", serralves: "Serralves",
-    casadamusica: "Casa da Música", agenda_porto: "Agenda Porto", feeds: "Songkick, Viral Agenda, Eventbrite, Meetup", telegram: "Telegram" };
+    casadamusica: "Casa da Música", agenda_porto: "Agenda Porto", feeds: "Songkick, Viral Agenda, Eventbrite, Meetup", fienta: "Fienta (в т. ч. Nope Bar)", telegram: "Telegram" };
   $("status").innerHTML = (D.status || []).map((s) =>
     `<li class="${s.ok ? "" : "bad"}">${s.ok ? "✓" : "⚠"} ${NAMES[s.source] || s.source}: ${s.count}${s.message ? " — " + esc(s.message) : ""}</li>`).join("");
   const hid = Object.entries(D.hidden || {}).map(([r, n]) => `${r}: ${n}`).join(", ");
