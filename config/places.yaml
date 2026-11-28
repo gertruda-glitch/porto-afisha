@@ -10,6 +10,21 @@ trips:
   min_score: 30            # только крупное и примечательное (фестивали берём всегда)
   days_ahead: 60           # на сколько дней вперёд показывать
   towns:                   # название: [минуты в пути, слова для поиска]
+    # соседние муниципалитеты Большого Порту — тоже «поездки», не «Порту»
+    Мая: [20, maia]
+    Гондомар: [20, gondomar]
+    Валонгу: [25, valongo, ermesinde]
+    Вила-ду-Конди: [30, vila do conde]
+    Повуа-ди-Варзин: [35, póvoa de varzim, povoa de varzim]
+    Трофа: [30, trofa]
+    Паредеш: [30, paredes]
+    Пасуш-ди-Ферейра: [35, paços de ferreira]
+    Вила-Нова-ди-Фамаликан: [35, famalicão, famalicao]
+    Лозада: [40, lousada]
+    Фелгейраш: [45, felgueiras]
+    Визела: [45, vizela]
+    Оливейра-ди-Аземейш: [40, oliveira de azeméis, oliveira de azemeis]
+    Сан-Жуан-да-Мадейра: [40, são joão da madeira, sao joao da madeira]
     Санта-Мария-да-Фейра: [30, santa maria da feira, perlim]
     Эшпинью: [25, espinho]
     Санту-Тирсу: [30, santo tirso]

@@ -8,7 +8,7 @@ from datetime import date
 
 from bs4 import BeautifulSoup
 
-from collector.common import fetch
+from collector.common import clip, fetch
 from collector.scoring import artists
 
 RU_MONTHS = {"январ": 1, "феврал": 2, "март": 3, "апрел": 4, "ма": 5, "июн": 6,
@@ -53,8 +53,8 @@ def channel(name, keep_words=()):
         lines = [l for l in text.split("\n") if len(l.strip()) > 3]
         found = find_date(text, posted)
         posts.append({
-            "title": lines[0][:140] if lines else text[:140],
-            "text": text[:600],
+            "title": clip(lines[0] if lines else text, 140),
+            "text": clip(text, 600),
             "posted": posted.isoformat(),
             "date": found.isoformat() if found else None,
             "url": "https://t.me/" + m.get("data-post", name),

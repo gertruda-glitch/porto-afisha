@@ -16,11 +16,11 @@ week_limit: 15          # сколько событий показывать в 
 
 # ── Сколько очков даёт каждый уровень (чем больше, тем выше в списке) ──
 weights:
-  must_see: 100              # главный список
-  similar_to_must_see: 50    # похожие на главный список
-  favorite: 60               # второй уровень
-  similar_to_favorite: 35    # похожие на второй уровень
-  jazz_star: 40              # яркий джаз уровня Youn Sun Nah
+  must_see: 150              # главный список
+  similar_to_must_see: 90    # похожие на главный список
+  favorite: 100              # второй уровень
+  similar_to_favorite: 70    # похожие на второй уровень
+  jazz_star: 45              # яркий джаз уровня Youn Sun Nah
   fado_star: 25              # громкие имена фаду
 
 # ═════════════ АРТИСТЫ ═════════════
@@ -158,7 +158,8 @@ fado:
 # weight — очки; words — слова; also_words — нужно ещё и одно из этих слов;
 # sources — только для этих источников; types — только для этих типов;
 # category — событие попадает в этот раздел фильтра.
-# Если совпало несколько тем: самая сильная даёт очки полностью, остальные — треть.
+# Если совпало несколько тем: засчитывается самая сильная, остальные дают лишь +5 (максимум +10).
+# Шкала: артисты 150/100, похожие 90/70, главные жанры 80 — выше любых категорий (квир 55, выставки 30…).
 topics:
   # Квир и лесби — высокий приоритет и отдельная категория
   - reason: "квир / лесби"
@@ -177,8 +178,8 @@ topics:
                  2000-х, disco, диско, funk, фанк, goth, gótic, готик, dark wave, darkwave, synth, britpop, emo]
 
   # Любимые жанры
-  - reason: "пост-панк / колдвейв / дарквейв / готик"
-    weight: 40
+  - reason: "главный жанр: пост-панк / колдвейв / дарквейв / готик"
+    weight: 80
     words: [post-punk, post punk, postpunk, пост-панк, coldwave, cold wave, колдвейв, darkwave, dark wave, дарквейв,
             goth, gótic, готик, deathrock, minimal wave, synth-punk, ebm]
   - reason: "дрим-поп / шугейз / пост-рок"
@@ -229,7 +230,7 @@ topics:
     words: [house music, deep house, edm, хаус]
   - reason: "джаз"
     weight: 5
-    words: [jazz, джаз, misty fest]
+    words: [jazz, джаз]
 
   # Искусство и город
   - reason: "выставка / фотография / иллюстрация"
@@ -266,8 +267,11 @@ exclude:
     words: [famílias, familias, families, for families, family, infantil, crianças, criancas, bebés, kids,
             children, детск, для детей, семейн, casa educa, junior orchestra, orquestras juvenis, junior orchestras]
   - reason: "религиозная музыка"
-    words: [missa, música sacra, musica sacra, sacred music, oratório, oratorio, requiem, gospel, духовн,
-            литурги, religios]
+    # определяем по программе (название, описание), а не по месту: концерт в церкви
+    # может быть совсем не религиозным (Stephen O'Malley в Cedofeita)
+    words: [missa, música sacra, musica sacra, sacred music, musique sacrée, oratório, oratorio, requiem,
+            gospel, духовн, литурги, liturg, stabat mater, magnificat, te deum, vésperas, vespers,
+            paixão segundo, matthäus-passion, st matthew passion, messias, messiah, cantata sacra, hinos religiosos]
   - reason: "стендап"
     words: [стендап, стэндап, stand-up, standup, stand up comedy]
     except_words: [Денис Чужой, Чужой, Dan the Stranger, Chuzhoy]
@@ -318,7 +322,12 @@ standard_repertoire:
 # «Эта неделя» — только Порту, Матозиньюш и Гая.
 # События в других городах пока скрываются (позже пойдут в «Поездки» и «Анонсы»).
 # Посты из Telegram без названия города идут в блок «Проверить: город неясен».
-home_area: [porto, порту, matosinhos, матозиньюш, gaia, гая, гайя, гае, leça, foz do douro]
+home_area: [porto, порту, matosinhos, матозиньюш, gaia, гая, гайя, гае, leça, foz do douro,
+            # районы и приходы этих трёх муниципалитетов (так их часто пишут вместо города)
+            paranhos, ramalde, bonfim, campanhã, aldoar, nevogilde, lordelo do ouro, massarelos, cedofeita,
+            miragaia, santo ildefonso, madalena, canidelo, mafamude, vilar de andorinho, oliveira do douro,
+            avintes, arcozelo, valadares, gulpilhares, afurada, perafita, senhora da hora, são mamede de infesta,
+            custóias, lavra, guifões, santa cruz do bispo]
 other_places: [lisboa, lisbon, лиссабон, cascais, кашкайш, sintra, синтр, leiria, ourém, ourem, braga, брага,
                barcelos, chaves, guimarães, гимарайнш, coimbra, коимбр, aveiro, авейру, óbidos, obidos, обидуш,
                faro, algarve, алгарв, madrid, мадрид, vagos, viseu, évora, торре, serra da estrela]

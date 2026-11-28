@@ -49,22 +49,64 @@ def artists(entries):
     return out
 
 
-TYPES = [  # (тип, слова) — проверяются по порядку, первый подходящий побеждает
-    ("Игры и квизы", ["bingo", "quiz", "karaoke", "games", "квиз"]),
-    ("Фестивали", ["festival", "фестивал"]),
-    ("Кино", ["cinema", "кино", "film", "filme", "фильм", "retrospetiva", "screening"]),
-    ("Вечеринки", ["party", "festa", "вечеринк", "dj set", "club night"]),
-    ("Музыка", ["concert", "concerto", "концерт", "plays", "live", "dj", "music", "música",
-                "musica", "выступ", "band", "orquestra", "orchestra", "jazz", "джаз",
-                "clubbing", "recital", "listen", "sala suggia"]),
-    ("Выставки и искусство", ["exposição", "exhibition", "выставк", "visita guiada",
-                              "guided tour", "arte", "art", "galeria", "gallery"]),
-    ("Маркеты и воркшопы", ["market", "mercado", "feira de", "feira do", "feirinha", "workshop", "oficina", "маркет",
-                            "ярмарк", "мастер-класс", "барахолк"]),
-    ("Сцена", ["teatro", "theatre", "theater", "dança", "dance", "спектакл", "stage",
-               "performance", "перформанс", "ópera", "опера", "балет", "show", "шоу"]),
-    ("Лекции", ["talk", "conversa", "лекци", "palestra", "debate", "conferência"]),
+# ── Тип события ──
+# 1) если источник сам говорит, что это (раздел/тег Agenda Porto, концертный зал, Songkick) — верим ему;
+# 2) иначе ищем однозначные слова только в названии и подзаголовке;
+# 3) не понятно — «Другое». Лучше честное «другое», чем неверная догадка.
+SOURCE_TAGS = [  # (слово в разделе/теге источника, тип) — по порядку
+    ("games", "Игры и квизы"), ("quiz", "Игры и квизы"), ("bingo", "Игры и квизы"),
+    ("dj", "Вечеринки"), ("party", "Вечеринки"), ("clubbing night", "Вечеринки"),
+    ("concert", "Музыка"), ("exhibition", "Выставки и искусство"), ("installation", "Выставки и искусство"),
+    ("guided tour", "Экскурсии"), ("tour", "Экскурсии"), ("workshop", "Маркеты и воркшопы"),
+    ("aula", "Маркеты и воркшопы"), ("fair", "Маркеты и воркшопы"), ("market", "Маркеты и воркшопы"),
+    ("film", "Кино"), ("screening", "Кино"), ("talk", "Лекции"), ("lecture", "Лекции"),
+    ("show", "Сцена"), ("theatre", "Сцена"), ("dance", "Сцена"), ("stage", "Сцена"),
+    ("music and clubbing", "Музыка"), ("art & exhibitions", "Выставки и искусство"),
 ]
+SECTIONS = ["music and clubbing", "art & exhibitions", "out and about", "sports and motion",
+            "talks", "film", "stage", "families"]
+TITLE_WORDS = [  # однозначные слова в названии/подзаголовке
+    ("Игры и квизы", ["bingo", "quiz", "karaoke", "квиз"]),
+    ("Фестивали", ["festival", "фестивал"]),
+    ("Вечеринки", ["party", "festa", "вечеринк", "dj set", "club night"]),
+    ("Кино", ["cinema", "кино", "film", "filme", "фильм", "retrospetiva", "screening", "sessão de cinema"]),
+    ("Музыка", ["concert", "concerto", "концерт", "plays", "live", "recital", "orquestra", "orchestra",
+                "quartet", "quarteto", "trio", "sexteto", "ensemble", "band", "tour 20", "album"]),
+    ("Экскурсии", ["visita guiada", "guided tour", "экскурси", "percurso", "photowalk", "walking tour"]),
+    ("Выставки и искусство", ["exposição", "exhibition", "выставк", "inauguração"]),
+    ("Маркеты и воркшопы", ["workshop", "oficina", "masterclass", "мастер-класс", "воркшоп", "curso",
+                            "feira de", "feira do", "feirinha", "mercadinho", "market", "маркет", "ярмарк", "барахолк"]),
+    ("Сцена", ["teatro", "theatre", "peça", "спектакл", "dança", "ballet", "балет", "ópera", "опера",
+               "stand-up", "comédia", "circo"]),
+    ("Лекции", ["talk", "conversa", "лекци", "palestra", "debate", "conferência", "colóquio", "lançamento de livro"]),
+]
+
+
+def detect_type(e):
+    src = e.get("source", "")
+    tags = norm(str(e.get("type_hint") or ""))
+    if tags:  # Agenda Porto: «Music and clubbing Free Concert», «Art & exhibitions Workshop»
+        section = next((x for x in SECTIONS if tags.startswith(x)), "")
+        right = tags[len(section):]          # сначала точный тег карточки (Concert, Workshop…)
+        if section == "sports and motion":   # «Dance» здесь — это занятие, а не спектакль
+            sub = norm(str(e.get("subtitle") or ""))
+            return "Маркеты и воркшопы" if find_any(right + " " + sub, ["workshop", "aula", "aulas", "oficina"]) else "Другое"
+        for text in (right, section):        # потом — раздел сайта
+            for word, t in SOURCE_TAGS:
+                if has(text, word):
+                    return t
+    head = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle")))
+    if "Casa da Música" in src or src == "Songkick":
+        return "Фестивали" if find_any(head, ["festival", "fest"]) else "Музыка"
+    if src == "Serralves" and "cinema" in norm(e.get("place", "")):
+        return "Кино"
+    for t, words in TITLE_WORDS:
+        if find_any(head, words):
+            return t
+    return "Другое"
+
+
+SOLD_OUT = ["sold out", "sold-out", "esgotado", "esgotada", "lotação esgotada", "распродан", "билетов нет"]
 
 OUTDOOR = ["parque", "park", "jardim", "jardins", "garden", "ao ar livre", "outdoor",
            "open air", "open-air", "treetop", "praia", "beach", "ribeira", "avenida",
@@ -83,9 +125,17 @@ def _rule_hits(text, rule, src=""):
 
 def score_event(e, cfg):
     W = cfg.get("weights", {})
-    title_part = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle", "type", "type_hint", "place")))
-    hay = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle", "type", "place", "description")))
+    # место (название площадки) в оценке не участвует: «Mercado do Bolhão» — не маркет,
+    # «Igreja de Cedofeita» — не религиозная музыка
+    title_part = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle", "type", "type_hint")))
+    hay = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle", "type", "description")))
     full = norm(hay + " " + str(e.get("type_hint") or ""))
+
+    # ── sold out ──
+    raw = " ".join(str(e.get(k) or "") for k in ("title", "place", "price", "type_hint", "subtitle"))
+    if find_any(norm(raw), SOLD_OUT):
+        e["sold_out"] = True
+        e["place"] = re.sub(r"\s*(sold[ -]?out|esgotad[oa])\s*", " ", e.get("place") or "", flags=re.I).strip()
     src = e.get("source", "")
     score, reasons = 0, []
 
@@ -141,12 +191,10 @@ def score_event(e, cfg):
             e["fado_minor"] = True
 
     # ── тип ──
-    party_text = norm(" ".join(str(e.get(k) or "") for k in ("title", "subtitle", "description")))
-    e["type"] = next((name for name, words in TYPES
-                      if find_any(party_text if name == "Вечеринки" else title_part, words)), None) \
-        or next((name for name, words in TYPES if name != "Вечеринки" and find_any(hay, words)), "Другое")
+    e["type"] = detect_type(e)
 
-    # ── темы: самая сильная — полностью, остальные — на треть ──
+    # ── темы: засчитывается самая сильная; остальные дают лишь +5 (не больше +10),
+    #    чтобы случайные метки не обгоняли главные жанры и артистов ──
     hits = []
     for t in cfg.get("topics", []):
         if t.get("types") and e["type"] not in t["types"]:
@@ -155,7 +203,7 @@ def score_event(e, cfg):
             hits.append(t)
     hits.sort(key=lambda t: -t["weight"])
     for i, t in enumerate(hits):
-        add(t["weight"] if i == 0 else round(t["weight"] / 3), t["reason"])
+        add(t["weight"] if i == 0 else (5 if i <= 2 else 0), t["reason"])
     if any("средневеков" in t["reason"] for t in hits):  # насколько аутентично — если понятно из описания
         if find_any(hay, ["recriação histórica", "recriacao historica", "recriadores", "reenactment", "reenactors",
                           "reconstituição", "living history", "acampamento", "реконструктор"]):
@@ -204,9 +252,13 @@ def score_event(e, cfg):
             e["town"], e["drive"] = town, spec[0]
             break
     away = e["town"] or find_any(where, cfg.get("other_places", []))
+    home = cfg.get("home_area", [])
     city = norm(e.get("city") or "")
-    if not away and city and not find_any(city, cfg.get("home_area", [])):
+    if not away and city and not find_any(city, home):
         away = e.get("city")  # например, Барселона из Songkick
+    if not away and "city" in e and not find_any(norm(e.get("place", "") + " " + (e.get("city") or "")), home):
+        # агрегаторы (Songkick, Viral Agenda…) охватывают и пригороды: «Порту» — только если это сказано прямо
+        away = (e.get("city") or e.get("place") or "другой город").split(",")[-1].strip()
     if away and not e["town"]:
         e["town"] = away.capitalize()
     e["area"] = "away" if away else "home"
@@ -215,7 +267,7 @@ def score_event(e, cfg):
 
     e["score"] = score
     reasons.sort(key=lambda r: -r[0])
-    e["reasons"] = [r for p, r in reasons if p > 0][:3]
+    e["reasons"] = [r for p, r in reasons if p >= 20][:3]  # мелкие довески (+5) не показываем
     return e
 
 

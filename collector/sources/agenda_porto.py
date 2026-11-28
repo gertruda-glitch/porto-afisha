@@ -8,7 +8,7 @@ from datetime import date
 
 from bs4 import BeautifulSoup
 
-from collector.common import fetch
+from collector.common import clip, fetch, full_title
 
 BASE = "https://www.agenda-porto.pt"
 EN_MONTHS = {m: i for i, m in enumerate(
@@ -73,8 +73,8 @@ def parse_cards(soup, details):
             start = start.replace(year=start.year - 1)
         section = _block_text(card, "Left")
         right = _block_text(card, "Right")
-        item = {"title": title, "place": _block_text(card, "Local"),
-                "subtitle": _block_text(card, "Subtitle"), "url": BASE + link["href"],
+        item = {"title": full_title(title, BASE + link["href"]), "place": _block_text(card, "Local"),
+                "subtitle": clip(_block_text(card, "Subtitle"), 160), "url": BASE + link["href"],
                 "source": "Agenda Porto"}
         if (end - start).days > 7:
             if "art" in section.lower() and end >= today and \

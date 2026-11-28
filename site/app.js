@@ -22,6 +22,13 @@
   const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
   const isWeekend = (s) => [0, 6].includes(toDate(s).getDay());
   const byTime = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
+  // «ещё: сб 19 дек, сб 26 дек» — для регулярных событий
+  const moreDates = (e) => {
+    const rest = (e.dates || []).filter((d) => d.date >= todayIso && d.date !== e.date);
+    if (!rest.length) return "";
+    const list = rest.slice(0, 6).map((d) => fmt(d.date) + (d.time ? " " + d.time : "")).join("; ");
+    return ` <span class="also-dates">· ещё: ${esc(list)}${rest.length > 6 ? " и ещё " + (rest.length - 6) : ""}</span>`;
+  };
   const link = (url, text) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
 
   document.getElementById("updated").textContent =
@@ -71,10 +78,11 @@
     const tags = [];
     if (e.must_see) tags.push(`<span class="tag star">★ ${esc(e.must_see.join(", "))}</span>`);
     if (e.outdoor && rainy[e.date]) tags.push('<span class="tag rain">на улице, а обещают дождь</span>');
+    if (e.sold_out) tags.push('<span class="tag soon">sold out</span>');
     const meta = [e.place, e.type, e.price].filter(Boolean).map(esc).join(" · ");
     const also = (e.also || []).map((a) => link(a.url, a.source)).join(", ");
-    return `<li class="card ${e.must_see ? "star" : ""}">
-      <div class="when">${fmt(e.date)}${e.time ? ", " + e.time : ""}</div>
+    return `<li class="card ${e.must_see ? "star" : ""} ${e.sold_out ? "sold" : ""}">
+      <div class="when">${fmt(e.date)}${e.time ? ", " + e.time : ""}${moreDates(e)}</div>
       <div class="title">${link(e.url, e.title)} ${tags.join("")}</div>
       <div class="meta">${meta}</div>
       ${e.reasons && e.reasons.length ? `<div class="why">Почему: ${esc(e.reasons.join("; "))}</div>` : ""}
@@ -88,7 +96,7 @@
 
     // Эта неделя: сначала самые подходящие
     const week = local.filter((e) => e.date <= weekEnd && pass(e))
-      .sort((a, b) => (b.score - a.score) || byTime(a, b));
+      .sort((a, b) => (!!a.sold_out - !!b.sold_out) || (b.score - a.score) || byTime(a, b));
     const limit = D.week_limit || 15;
     const shown = state.showAll ? week : week.slice(0, limit);
     document.getElementById("week").innerHTML = shown.map(card).join("") ||
@@ -107,7 +115,7 @@
     document.getElementById("month").innerHTML = Object.keys(groups).sort().map((m) => {
       const sun = iso(new Date(toDate(m).getTime() + 6 * 864e5));
       return `<h3 class="wk">${short(m)} — ${short(sun)}</h3><ul class="compact">` + groups[m].map((e) =>
-        `<li><span class="d">${fmt(e.date)}</span> ${link(e.url, e.title)}${e.must_see ? ' <span class="tag star">★</span>' : ""} <span class="p">${esc(e.place || e.source)}</span></li>`
+        `<li><span class="d">${fmt(e.date)}</span> ${link(e.url, e.title)}${e.must_see ? ' <span class="tag star">★</span>' : ""}${e.sold_out ? ' <span class="tag soon">sold out</span>' : ""} <span class="p">${esc(e.place || e.source)}${moreDates(e)}</span></li>`
       ).join("") + "</ul>";
     }).join("") || '<p class="empty">Пока ничего подходящего.</p>';
   }
@@ -116,7 +124,7 @@
 
   // ── выставки (видны всегда, фильтры на них не действуют) ──
   const ex = D.exhibitions
-    .filter((x) => x.permanent || (x.start <= todayIso && x.end >= todayIso))
+    .filter((x) => x.permanent || (x.start && x.end && x.start <= todayIso && x.end >= todayIso))
     .sort((a, b) => (a.area < b.area) - (a.area > b.area) || (a.permanent - b.permanent) || (a.end || "").localeCompare(b.end || ""));
   document.getElementById("exhibitions").innerHTML = ex.map((x) => {
     let tags = "";
@@ -125,7 +133,7 @@
     return `<li class="${x.area === "away" ? "away" : ""}">
       <div>${link(x.url, x.title)}${tags}
         <div class="place">${esc(x.source)} · ${esc(x.place)}${x.area === "away" ? " (другой город)" : ""}</div></div>
-      <div class="dates">${x.permanent ? "постоянная" : "до " + short(x.end)}</div>
+      <div class="dates">${x.permanent ? "постоянная экспозиция" : short(x.start) + " — " + short(x.end)}</div>
     </li>`;
   }).join("") || '<li class="empty">Нет данных о выставках.</li>';
 

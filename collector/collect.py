@@ -12,7 +12,8 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from collector import cafes
-from collector.dedup import dedup, dedup_exhibitions
+from collector.common import save_title_cache
+from collector.dedup import dedup, dedup_exhibitions, group_recurring
 from collector.scoring import artists, find_any, limit_fado, norm, score_event
 from collector.sources import agenda_porto, casadamusica, feeds, manual, serralves, telegram, weather
 
@@ -57,7 +58,7 @@ def main():
             print(f"✗ {name}: не ответил — {e}")
 
     # Убираем дубли, оцениваем по интересам, прячем исключённое
-    events = [score_event(e, cfg) for e in dedup(data["events"])]
+    events = [score_event(e, cfg) for e in group_recurring(dedup(data["events"]))]
     limit_fado(events, (cfg.get("fado") or {}).get("max_per_month", 1))
     hidden = [e for e in events if e["excluded"]]
     data["events"] = [e for e in events if not e["excluded"]]
@@ -67,7 +68,9 @@ def main():
     print("Скрыто:", data["hidden"] or "ничего")
     data["exhibitions"] = dedup_exhibitions(data["exhibitions"])
     for x in data["exhibitions"]:
-        x["area"] = "away" if find_any(norm(x.get("place", "") + " " + x["title"]), cfg.get("other_places", [])) else "home"
+        town_words = [str(w) for spec in cfg["places"]["trips"]["towns"].values() for w in spec[1:]]
+        x["area"] = "away" if find_any(norm(x.get("place", "") + " " + x["title"]),
+                                       cfg.get("other_places", []) + town_words) else "home"
     for p in data["posts"]:
         must = [n for n, names, _ in artists(cfg.get("must_see")) if any(v.lower() in p["text"].lower() for v in names)]
         if must:
@@ -99,6 +102,7 @@ def main():
         if find_any(norm(p["text"]), ticket_words):
             p["tickets"] = True
 
+    save_title_cache()
     js = "window.AFISHA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
     (ROOT / "site" / "data.js").write_text(js, encoding="utf-8")
     print(f"Готово: site/data.js ({len(data['events'])} событий, "

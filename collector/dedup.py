@@ -80,3 +80,19 @@ def dedup_exhibitions(items):
         else:
             result.append(x)
     return result
+
+
+def group_recurring(events):
+    """Одно и то же событие в одном месте в разные дни (экскурсия по Treetop Walk,
+    сеансы спектакля) → одна карточка: дата — ближайшая, остальные в списке «dates»."""
+    groups = {}
+    for e in sorted(events, key=lambda e: (e["date"], e.get("time") or "")):
+        if e.get("from_telegram"):
+            groups[id(e)] = e
+            continue
+        k = (_key(e["title"]), _key(e.get("place", "")))
+        if k in groups:
+            groups[k].setdefault("dates", []).append({"date": e["date"], "time": e.get("time"), "url": e.get("url")})
+        else:
+            groups[k] = e
+    return list(groups.values())

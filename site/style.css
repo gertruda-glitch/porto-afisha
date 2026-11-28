@@ -130,3 +130,8 @@ details summary::after { content: " ▾"; color: var(--muted); }
 .all-routes summary { color: var(--accent); }
 .routes li.closed { opacity: 0.55; }
 #cafe-city { margin-bottom: 10px; }
+
+/* ── правки после запуска ── */
+.card.sold { opacity: 0.6; }
+.also-dates { color: var(--muted); font-size: 13px; }
+.exhibitions .dates { text-align: right; }

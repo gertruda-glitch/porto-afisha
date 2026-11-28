@@ -104,3 +104,63 @@ def parse_pt_day(text):
     if not m or m.group(2) not in PT_MONTHS:
         return None
     return date(int(m.group(3)), PT_MONTHS[m.group(2)], int(m.group(1)))
+
+
+# ── Аккуратные названия ──
+TRUNCATED = re.compile(r"\s*(\.\.\.|…)\s*$")
+
+
+def clip(text, limit):
+    """Обрезать по границе слова и поставить «…», а не рубить посреди слова."""
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:—-–(")
+    return cut + "…"
+
+
+_TITLE_CACHE_FILE = None
+_title_cache = None
+
+
+def _cache():
+    global _title_cache, _TITLE_CACHE_FILE
+    if _title_cache is None:
+        import json
+        from pathlib import Path
+        _TITLE_CACHE_FILE = Path(__file__).resolve().parent.parent / "data" / "title_cache.json"
+        _title_cache = json.loads(_TITLE_CACHE_FILE.read_text(encoding="utf-8")) if _TITLE_CACHE_FILE.exists() else {}
+    return _title_cache
+
+
+def save_title_cache():
+    import json
+    if _title_cache is not None:
+        _TITLE_CACHE_FILE.parent.mkdir(exist_ok=True)
+        _TITLE_CACHE_FILE.write_text(json.dumps(_title_cache, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def full_title(title, url):
+    """Если сайт сам обрезал название («…»), берём полное со страницы события.
+    Каждая страница открывается один раз — дальше название берётся из памяти
+    (data/title_cache.json). Если не вышло — обрезаем аккуратно по слову."""
+    if not TRUNCATED.search(title or "") or not url:
+        return title
+    cache = _cache()
+    if url not in cache:
+        cache[url] = None
+        try:
+            from bs4 import BeautifulSoup
+            soup = BeautifulSoup(fetch(url, pause=0.5), "html.parser")
+            og = soup.find("meta", property="og:title")
+            cand = og["content"] if og and og.get("content") else (soup.h1.get_text(" ", strip=True) if soup.h1 else "")
+            cand = re.sub(r"\s*[|–—-]\s*(Agenda Porto|Serralves|Fundação de Serralves).*$", "", cand).strip()
+            head = TRUNCATED.sub("", title).strip()[:15].lower()
+            if cand and cand.lower().startswith(head):
+                cache[url] = cand
+        except Exception:
+            pass
+    if cache[url]:
+        return cache[url]
+    stem = TRUNCATED.sub("", title).strip()
+    return (stem.rsplit(" ", 1)[0] if " " in stem else stem).rstrip(" ,;:—-–(") + "…"
